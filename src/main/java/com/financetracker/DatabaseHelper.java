@@ -16,15 +16,14 @@ public class DatabaseHelper {
         return DriverManager.getConnection(URL);
     }
 
-    /* Money is stored in REAL columns. Every conversion between BigDecimal and the database goes through */
-    /* these two methods, so the storage format can be changed in one place.                              */
+    /* All money columns (transaction amounts, profile debt and salary) are stored as INTEGER pence. */
 
-    private static void setMoney(PreparedStatement stmt, int index, BigDecimal amount) throws SQLException {
-        stmt.setDouble(index, Money.of(amount).doubleValue());
+    private static void setPence(PreparedStatement stmt, int index, BigDecimal amount) throws SQLException {
+        stmt.setLong(index, Money.toPence(amount));
     }
 
-    private static BigDecimal getMoney(ResultSet rs, String column) throws SQLException {
-        return Money.of(rs.getDouble(column));
+    private static BigDecimal getPence(ResultSet rs, String column) throws SQLException {
+        return Money.fromPence(rs.getLong(column));
     }
 
     public static boolean initializeDatabase() {
@@ -34,7 +33,7 @@ public class DatabaseHelper {
         CREATE TABLE IF NOT EXISTS transactions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         profileId INTEGER NOT NULL,
-        amount REAL NOT NULL,
+        amountPence INTEGER NOT NULL, -- money in whole pence, e.g. 1250 = 12.50 pounds
         categoryId INTEGER NOT NULL,
         description TEXT NOT NULL,
         createdAt VARCHAR(255) NOT NULL,
@@ -50,8 +49,8 @@ public class DatabaseHelper {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         roleId INTEGER NOT NULL,
-        debt REAL not NULL DEFAULT 0,
-        salary REAL not NULL,
+        debtPence INTEGER NOT NULL DEFAULT 0, -- money in whole pence, e.g. 1250 = 12.50 pounds
+        salaryPence INTEGER NOT NULL, -- money in whole pence, e.g. 3000000 = 30000.00 pounds
         createdAt VARCHAR(255) NOT NULL,
         FOREIGN KEY (roleId) REFERENCES roles(id)
         );
@@ -277,7 +276,7 @@ public class DatabaseHelper {
 
 
         String sql = """
-        INSERT INTO profile (name, roleId, debt, salary, createdAt)
+        INSERT INTO profile (name, roleId, debtPence, salaryPence, createdAt)
         VALUES (?, ?, ?, ?, ?)
         """;
 
@@ -286,8 +285,8 @@ public class DatabaseHelper {
 
             stmt.setString(1, name);
             stmt.setInt(2, roleId);
-            setMoney(stmt, 3, debt);
-            setMoney(stmt, 4, salary);
+            setPence(stmt, 3, debt);
+            setPence(stmt, 4, salary);
             stmt.setString(5, LocalDateTime.now().toString());
 
             stmt.executeUpdate();
@@ -332,8 +331,8 @@ public class DatabaseHelper {
             if (rs.next()) {
                 String name = rs.getString("name");
                 String role = rs.getString("role");
-                BigDecimal debt = getMoney(rs, "debt");
-                BigDecimal salary = getMoney(rs, "salary");
+                BigDecimal debt = getPence(rs, "debtPence");
+                BigDecimal salary = getPence(rs, "salaryPence");
                 int id = rs.getInt("id");
                 String createdAt = rs.getString("createdAt");
                 return new Profile(name, role, debt, salary, createdAt, id);
@@ -363,15 +362,15 @@ public class DatabaseHelper {
 
 
 
-        String sql = "UPDATE profile SET name = ?, roleId = ?, debt = ?, salary = ? WHERE id = ? ";
+        String sql = "UPDATE profile SET name = ?, roleId = ?, debtPence = ?, salaryPence = ? WHERE id = ? ";
 
         try (Connection conn = connect();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, name);
             stmt.setInt(2, roleId);
-            setMoney(stmt, 3, debt);
-            setMoney(stmt, 4, salary);
+            setPence(stmt, 3, debt);
+            setPence(stmt, 4, salary);
             stmt.setInt(5, id);
 
             stmt.executeUpdate();
@@ -418,7 +417,7 @@ public class DatabaseHelper {
         }
 
         String sql = """
-        INSERT INTO transactions (profileId, amount, categoryId, description, createdAt, transactionTypeId)
+        INSERT INTO transactions (profileId, amountPence, categoryId, description, createdAt, transactionTypeId)
         VALUES (?, ?, ?, ?, ?, ?)
         """;
 
@@ -426,7 +425,7 @@ public class DatabaseHelper {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, profileId);
-            setMoney(stmt, 2, amount);
+            setPence(stmt, 2, amount);
             stmt.setInt(3, categoryId);
             stmt.setString(4, description);
             stmt.setString(5, createdAt);
@@ -445,7 +444,7 @@ public class DatabaseHelper {
         ArrayList<Transaction> transactions = new ArrayList<>();
         String sql = """
         SELECT t.id,
-               t.amount,
+               t.amountPence,
                c.name AS category,
                tt.name AS type,
                t.description,
@@ -465,7 +464,7 @@ public class DatabaseHelper {
 
             while(rs.next()) {
                 int id = rs.getInt("id");
-                BigDecimal amount = getMoney(rs, "amount");
+                BigDecimal amount = getPence(rs, "amountPence");
                 String category = rs.getString("category");
                 String description = rs.getString("description");
                 String createdAt = rs.getString("createdAt");

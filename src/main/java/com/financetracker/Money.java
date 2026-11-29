@@ -17,7 +17,6 @@ public final class Money {
     private Money() {
     }
 
-    /** Rounds any amount to pounds and pence. */
     public static BigDecimal of(BigDecimal value) {
         return Objects.requireNonNull(value, "money value must not be null").setScale(SCALE, ROUNDING);
     }
@@ -28,12 +27,21 @@ public final class Money {
     }
 
     /**
-     * Converts a double (from a Swing spinner or the database) into money.
+     * Converts a double into money.
      * BigDecimal.valueOf uses the shortest decimal form of the double, so 0.1 becomes 0.10
-     * rather than 0.1000000000000000055511151231257827.
      */
     public static BigDecimal of(double value) {
         return of(BigDecimal.valueOf(value));
+    }
+
+
+    public static long toPence(BigDecimal amount) {
+        return of(amount).movePointRight(SCALE).longValueExact();
+    }
+
+
+    public static BigDecimal fromPence(long pence) {
+        return BigDecimal.valueOf(pence, SCALE);
     }
 
     /** Formats an amount for display, e.g. "£12.50" or "-£3.20". */

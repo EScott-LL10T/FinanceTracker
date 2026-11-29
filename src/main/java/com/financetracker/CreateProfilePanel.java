@@ -43,6 +43,7 @@ public class CreateProfilePanel extends JPanel{
                 salaryLabel.setVisible(true);
                 debtLabel.setVisible(true);
                 debtSpinner.setVisible(true);
+                salaryLabel.setText("Annual Salary:");
             }else{
                 salaryLabel.setText("Student finance payment:");
                 debtLabel.setVisible(false);
