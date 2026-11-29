@@ -2,13 +2,16 @@ package com.financetracker;
 
 
 import com.financetracker.errors.IllegalSQLMethodException;
+import com.formdev.flatlaf.FlatClientProperties;
+import net.miginfocom.swing.MigLayout;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
+import org.kordamp.ikonli.swing.FontIcon;
 
 import javax.swing.*;
 import java.awt.*;
 import java.math.BigDecimal;
 
 public class EditProfilePanel extends JPanel {
-    // hello
     private final JFrame frame;
     private Profile profile;
     private JCheckBox deleteTransactionsCheckBox;
@@ -29,11 +32,11 @@ public class EditProfilePanel extends JPanel {
             return;
         }
 
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(0, 20));
+        setBorder(BorderFactory.createEmptyBorder(25, 40, 25, 40));
 
-        Font buttonFont = new Font("Ariel", Font.PLAIN, 16);
-
-        Font titleFont = new Font("Ariel", Font.BOLD, 30);
+        Font buttonFont = new Font("Arial", Font.PLAIN, 16);
+        Font titleFont = new Font("Arial", Font.BOLD, 30);
 
         assert profile != null;
         JLabel title = new JLabel("Edit Profile " + profile.getName());
@@ -42,15 +45,18 @@ public class EditProfilePanel extends JPanel {
 
         add(BorderLayout.NORTH, title);
 
-        add(BorderLayout.CENTER, getForm());
+        JPanel form = getForm();
+        add(BorderLayout.CENTER, form);
 
-        JButton cancelButton = new JButton("Cancel");
+        JButton cancelButton = new JButton("Cancel", FontIcon.of(MaterialDesignC.CLOSE, 18, new Color(180, 50, 50)));
         cancelButton.setFont(buttonFont);
+        cancelButton.setIconTextGap(8);
 
-        JButton editProfileButton = new JButton("Edit Profile");
+        JButton editProfileButton = new JButton("Save Profile", FontIcon.of(MaterialDesignC.CONTENT_SAVE, 18, new Color(25, 118, 210)));
         editProfileButton.setFont(buttonFont);
+        editProfileButton.setIconTextGap(8);
 
-        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 80, 80));
+        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 40, 0));
         buttonPanel.add(cancelButton);
         buttonPanel.add(editProfileButton);
 
@@ -65,6 +71,8 @@ public class EditProfilePanel extends JPanel {
                 debtLabel.setVisible(false);
                 debtSpinner.setVisible(false);
             }
+            form.revalidate();
+            form.repaint();
         });
 
         add(buttonPanel, BorderLayout.SOUTH);
@@ -164,117 +172,46 @@ public class EditProfilePanel extends JPanel {
     }
 
     private JPanel getForm(){
-        JPanel form = new JPanel(new GridBagLayout());
+        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 25 30 25 30, gap 12 14", "[right][grow, fill]"));
+        form.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
 
-        form.setBorder(
-                BorderFactory.createCompoundBorder( BorderFactory.createLineBorder(Color.LIGHT_GRAY),
-                        BorderFactory.createEmptyBorder(25, 30, 25, 30))
-        );
-
-        Font formFont = new Font("Ariel", Font.PLAIN, 14);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 5, 10, 5);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 0;
+        Font formFont = new Font("Arial", Font.PLAIN, 14);
 
         JLabel nameLabel = new JLabel("Name:");
         nameLabel.setFont(formFont);
 
-        form.add(nameLabel, gbc);
-
         nameField = new JTextField(profile.getName());
         nameField.setFont(formFont);
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-
-        form.add(nameField, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
+        nameField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter your name");
+        nameField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
 
         JLabel statusLabel = new JLabel("Status:");
         statusLabel.setFont(formFont);
 
-        form.add(statusLabel, gbc);
-
         if(profile.getRole().equals("Employed")){
-            newRoleComboBox = new JComboBox<>(
-                    new String[]{"Employed", "Student"}
-            );
+            newRoleComboBox = new JComboBox<>(new String[]{"Employed", "Student"});
         }else {
-            newRoleComboBox = new JComboBox<>(
-                    new String[]{"Student", "Employed"}
-            );
+            newRoleComboBox = new JComboBox<>(new String[]{"Student", "Employed"});
         }
         newRoleComboBox.setFont(formFont);
-
-        gbc.gridx = 1;
-
-        form.add(newRoleComboBox, gbc);
-
-
-        gbc.gridx = 0;
-        gbc.gridy++;
 
         debtLabel = new JLabel("Debt:");
         debtLabel.setFont(formFont);
 
-        form.add(debtLabel, gbc);
-
-        debtSpinner = new JSpinner(
-                new SpinnerNumberModel(
-                        profile.getDebt().doubleValue(),
-                        0.0,
-                        10000000.0,
-                        1000.0
-                )
-        );
+        debtSpinner = new JSpinner(new SpinnerNumberModel(profile.getDebt().doubleValue(), 0.0, 10000000.0, 1000.0));
         debtSpinner.setFont(formFont);
-
-        gbc.gridx = 1;
-
-        form.add(debtSpinner, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
 
         salaryLabel = new JLabel("Annual Salary:");
         salaryLabel.setFont(formFont);
 
-        form.add(salaryLabel, gbc);
-
-        salarySpinner = new JSpinner(
-                new SpinnerNumberModel(
-                        profile.getSalary().doubleValue(),
-                        0.0,
-                        10000000.0,
-                        1000.0
-                )
-        );
+        salarySpinner = new JSpinner(new SpinnerNumberModel(profile.getSalary().doubleValue(), 0.0, 10000000.0, 1000.0));
         salarySpinner.setFont(formFont);
-
-        gbc.gridx = 1;
-
-        form.add(salarySpinner, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
 
         JLabel transactionsLabel = new JLabel("Transactions:");
         transactionsLabel.setFont(formFont);
 
-        form.add(transactionsLabel, gbc);
-
         deleteTransactionsCheckBox = new JCheckBox("Delete all transactions");
         deleteTransactionsCheckBox.setFont(formFont);
-
-        gbc.gridx = 1;
-
-        form.add(deleteTransactionsCheckBox, gbc);
 
         if(profile.getRole().equals("Student")){
             salaryLabel.setText("Student finance payment:");
@@ -282,8 +219,18 @@ public class EditProfilePanel extends JPanel {
             debtSpinner.setVisible(false);
         }
 
-        return form;
+        form.add(nameLabel);
+        form.add(nameField);
+        form.add(statusLabel);
+        form.add(newRoleComboBox);
+        form.add(debtLabel);
+        form.add(debtSpinner);
+        form.add(salaryLabel);
+        form.add(salarySpinner);
+        form.add(transactionsLabel);
+        form.add(deleteTransactionsCheckBox);
 
+        return form;
     }
 
 }

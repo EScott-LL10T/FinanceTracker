@@ -17,6 +17,14 @@ import org.jfree.chart.JFreeChart;
 import org.jfree.chart.labels.StandardPieSectionLabelGenerator;
 import org.jfree.chart.plot.PiePlot;
 import org.jfree.data.general.DefaultPieDataset;
+import org.kordamp.ikonli.Ikon;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignA;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignE;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignP;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignS;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignW;
+import org.kordamp.ikonli.swing.FontIcon;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
@@ -61,7 +69,8 @@ public class MainPanel extends JPanel {
         }
 
         // Main layout
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(0, 12));
+        setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
 
         // Header Panel
         JLabel headerLabel = new JLabel(profile.getName() + " Budget Dashboard", SwingConstants.CENTER);
@@ -96,15 +105,19 @@ public class MainPanel extends JPanel {
 
 
         Font buttonFont = new Font("Arial", Font.PLAIN, 16);
+        Color iconColour = new Color(60, 63, 65);
 
-        JButton exitButton = new JButton("Exit");
+        JButton exitButton = new JButton("Exit", FontIcon.of(MaterialDesignE.EXIT_TO_APP, 18, iconColour));
         exitButton.setFont(buttonFont);
+        exitButton.setIconTextGap(8);
 
-        JButton addTransactionButton = new JButton("Add Transaction");
+        JButton addTransactionButton = new JButton("Add Transaction", FontIcon.of(MaterialDesignP.PLUS_CIRCLE_OUTLINE, 18, new Color(25, 118, 210)));
         addTransactionButton.setFont(buttonFont);
+        addTransactionButton.setIconTextGap(8);
 
-        JButton editProfileButton = new JButton("Edit Profile");
+        JButton editProfileButton = new JButton("Edit Profile", FontIcon.of(MaterialDesignA.ACCOUNT_EDIT_OUTLINE, 18, iconColour));
         editProfileButton.setFont(buttonFont);
+        editProfileButton.setIconTextGap(8);
 
         JPanel buttonPanel = new JPanel(new GridLayout(1, 3, 20, 20));
 
@@ -317,33 +330,35 @@ public class MainPanel extends JPanel {
             BigDecimal loanAmount = periodFunds.add(loanPayments);
             totalIncome = totalIncome.subtract(loanPayments); // leave only non-loan income for the "Other income" row
 
-            addSummaryRow(transactionsPanel, "Loan amount", loanAmount, transactionsFont, null);
+            addSummaryRow(transactionsPanel, "Loan amount", loanAmount, transactionsFont, null, MaterialDesignS.SCHOOL_OUTLINE);
         }else{
-            addSummaryRow(transactionsPanel, "Salary", getPeriodSalary(), transactionsFont, null);
-            addSummaryRow(transactionsPanel, "Tax", getPeriodTax(), transactionsFont, null);
-            addSummaryRow(transactionsPanel, "National Insurance", getPeriodNationalInsurance(), transactionsFont, null);
+            addSummaryRow(transactionsPanel, "Salary", getPeriodSalary(), transactionsFont, null, MaterialDesignC.CASH);
+            addSummaryRow(transactionsPanel, "Tax", getPeriodTax(), transactionsFont, null, MaterialDesignP.PERCENT_OUTLINE);
+            addSummaryRow(transactionsPanel, "National Insurance", getPeriodNationalInsurance(), transactionsFont, null, MaterialDesignS.SHIELD_ACCOUNT_OUTLINE);
         }
         if(totalIncome.signum() > 0){
-            addSummaryRow(transactionsPanel, "Other income", totalIncome, transactionsFont, null);
+            addSummaryRow(transactionsPanel, "Other income", totalIncome, transactionsFont, null, MaterialDesignC.CASH_PLUS);
         }
 
-        addSummaryRow(transactionsPanel, "Total Spent", totalSpend, transactionsFont, null);
+        addSummaryRow(transactionsPanel, "Total Spent", totalSpend, transactionsFont, null, MaterialDesignC.CART_OUTLINE);
         addSummaryRow(transactionsPanel, "Available", availableFunds, transactionsFont,
-                availableFunds.signum() < 0 ? Color.RED : null);
+                availableFunds.signum() < 0 ? Color.RED : null, MaterialDesignW.WALLET_OUTLINE);
 
         return transactionsPanel;
     }
 
-    private void addSummaryRow(JPanel panel, String labelText, BigDecimal amount, Font font, Color valueColour){
+    private void addSummaryRow(JPanel panel, String labelText, BigDecimal amount, Font font, Color valueColour, Ikon icon){
         if(panel.getComponentCount() > 0){
-            panel.add(Box.createVerticalStrut(5));
+            panel.add(Box.createVerticalStrut(8));
         }
 
-        JLabel label = new JLabel(labelText);
+        Color iconColour = valueColour != null ? valueColour : new Color(75, 85, 99);
+        JLabel label = new JLabel(labelText, FontIcon.of(icon, 16, iconColour), SwingConstants.LEFT);
         label.setFont(font);
+        label.setIconTextGap(6);
 
         JLabel amountLabel = new JLabel(Money.format(amount));
-        amountLabel.setFont(font);
+        amountLabel.setFont(font.deriveFont(Font.BOLD));
         if(valueColour != null){
             amountLabel.setForeground(valueColour);
         }

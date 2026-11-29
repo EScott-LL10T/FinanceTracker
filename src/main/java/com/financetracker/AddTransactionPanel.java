@@ -3,12 +3,20 @@ package com.financetracker;
 
 
 import com.financetracker.errors.IllegalSQLMethodException;
+import com.formdev.flatlaf.FlatClientProperties;
+import com.github.lgooddatepicker.components.DatePicker;
+import com.github.lgooddatepicker.components.DatePickerSettings;
+import net.miginfocom.swing.MigLayout;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignP;
+import org.kordamp.ikonli.swing.FontIcon;
 
 import javax.swing.*;
 import java.awt.*;
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 
 public class AddTransactionPanel extends JPanel {
     private final JFrame frame;
@@ -16,7 +24,7 @@ public class AddTransactionPanel extends JPanel {
     private JSpinner amountSpinner;
     private JComboBox<String> categoryComboBox;
     private JTextField descriptionTextField;
-    private JSpinner dateSpinner;
+    private DatePicker datePicker;
     private JComboBox<String> typeComboBox;
     private Profile profile;
     private JLabel costLabel;
@@ -32,12 +40,11 @@ public class AddTransactionPanel extends JPanel {
             return;
         }
 
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(0, 20));
+        setBorder(BorderFactory.createEmptyBorder(25, 40, 25, 40));
 
         Font buttonFont = new Font("Arial", Font.PLAIN, 16);
-
         Font titleFont = new Font("SansSerif", Font.BOLD, 30);
-
 
         assert profile != null;
         JLabel title = new JLabel("Add Transaction " + profile.getName());
@@ -46,16 +53,18 @@ public class AddTransactionPanel extends JPanel {
 
         add(BorderLayout.NORTH, title);
 
-        add(getForm(), BorderLayout.CENTER);
+        JPanel form = getForm();
+        add(form, BorderLayout.CENTER);
 
-
-        JButton cancelButton = new JButton("Cancel");
+        JButton cancelButton = new JButton("Cancel", FontIcon.of(MaterialDesignC.CLOSE, 18, new Color(180, 50, 50)));
         cancelButton.setFont(buttonFont);
+        cancelButton.setIconTextGap(8);
 
-        JButton addTransactionButton = new JButton("Add Transaction");
+        JButton addTransactionButton = new JButton("Add Transaction", FontIcon.of(MaterialDesignP.PLUS_CIRCLE_OUTLINE, 18, new Color(25, 118, 210)));
         addTransactionButton.setFont(buttonFont);
+        addTransactionButton.setIconTextGap(8);
 
-        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 80, 80));
+        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 40, 0));
         buttonPanel.add(cancelButton);
         buttonPanel.add(addTransactionButton);
 
@@ -78,7 +87,8 @@ public class AddTransactionPanel extends JPanel {
                 typeLabel.setVisible(false);
                 typeComboBox.setVisible(false);
             }
-
+            form.revalidate();
+            form.repaint();
         });
 
         add(buttonPanel, BorderLayout.SOUTH);
@@ -106,21 +116,23 @@ public class AddTransactionPanel extends JPanel {
             if(typeComboBox.getSelectedItem() != null){
                 transactionType = typeComboBox.getSelectedItem().toString();
             }
-        }else if(categoryComboBox.getSelectedItem().equals("Student Loan Payment")){
+        }else if(categoryText.equals("Student Loan Payment")){
             transactionType = "Income";
         }
         String description = descriptionTextField.getText();
         if((description.isEmpty() || description.length() > 1000)
-                && !categoryComboBox.getSelectedItem().equals("Student Loan Payment")){
+                && !categoryText.equals("Student Loan Payment")){
             return;
         }
-        Date date = (Date) dateSpinner.getValue();
-        if(date == null && !categoryComboBox.getSelectedItem().equals("Student Loan Payment")) {
-            return;
+        LocalDate date = datePicker.getDate();
+        if(date == null) {
+            if(categoryText.equals("Student Loan Payment")){
+                date = LocalDate.now();
+            }else{
+                return;
+            }
         }
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
-
-        String dateString = formatter.format(date);
+        String dateString = date.atTime(LocalTime.now()).truncatedTo(ChronoUnit.SECONDS).toString();
 
         try {
             DatabaseHelper.addTransaction(amount, categoryText, description, dateString, profile.getId(),
@@ -138,42 +150,19 @@ public class AddTransactionPanel extends JPanel {
     }
 
     private JPanel getForm(){
-        JPanel form = new JPanel(new GridBagLayout());
-
-        form.setBorder(
-                BorderFactory.createCompoundBorder( BorderFactory.createLineBorder(Color.LIGHT_GRAY),
-                        BorderFactory.createEmptyBorder(25, 30, 25, 30)));
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 5, 10, 5);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 0;
+        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 25 30 25 30, gap 12 14", "[right][grow, fill]"));
+        form.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
 
         Font formFont = new Font("Arial", Font.PLAIN, 14);
 
         costLabel = new JLabel("Cost £:");
         costLabel.setFont(formFont);
 
-        form.add(costLabel, gbc);
-
-        amountSpinner = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 10000000.0,
-                10.0));
-        gbc.gridx = 1;
-        gbc.weightx = 1;
+        amountSpinner = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 10000000.0, 10.0));
         amountSpinner.setFont(formFont);
-
-        form.add(amountSpinner, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
 
         JLabel categoryLabel = new JLabel("Category:");
         categoryLabel.setFont(formFont);
-
-        form.add(categoryLabel, gbc);
 
         if(profile.getRole().equals("Student")){
             categoryComboBox = new JComboBox<>(new String[]{"Entertainment", "Rent", "Food", "Transport", "Shopping",
@@ -182,69 +171,48 @@ public class AddTransactionPanel extends JPanel {
             categoryComboBox = new JComboBox<>(new String[]{"Entertainment", "Rent", "Food", "Transport", "Shopping",
                     "Other"});
         }
-
-        gbc.gridx = 1;
-
         categoryComboBox.setFont(formFont);
-
-        form.add(categoryComboBox, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
 
         typeLabel = new JLabel("Type:");
         typeLabel.setFont(formFont);
 
-
-        form.add(typeLabel, gbc);
-
         typeComboBox = new JComboBox<>(new String[]{"Expense", "Income"});
         typeComboBox.setFont(formFont);
-
-        gbc.gridx = 1;
-
-        form.add(typeComboBox, gbc);
 
         typeLabel.setVisible(false);
         typeComboBox.setVisible(false);
 
-        gbc.gridx = 0;
-        gbc.gridy++;
-
         descriptionLabel = new JLabel("Description:");
         descriptionLabel.setFont(formFont);
 
-        form.add(descriptionLabel, gbc);
-
         descriptionTextField = new JTextField();
-
-        gbc.gridx = 1;
-
         descriptionTextField.setFont(formFont);
-
-        form.add(descriptionTextField, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
+        descriptionTextField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "e.g. Weekly groceries");
+        descriptionTextField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
 
         JLabel dateLabel = new JLabel("Date of transaction:");
         dateLabel.setFont(formFont);
 
-        form.add(dateLabel, gbc);
+        DatePickerSettings dateSettings = new DatePickerSettings();
+        dateSettings.setFormatForDatesCommonEra("dd/MM/yyyy");
+        dateSettings.setFontValidDate(formFont);
+        datePicker = new DatePicker(dateSettings);
+        datePicker.setDateToToday();
+        JButton calendarButton = datePicker.getComponentToggleCalendarButton();
+        calendarButton.setText("");
+        calendarButton.setIcon(FontIcon.of(MaterialDesignC.CALENDAR, 16, new Color(60, 63, 65)));
 
-        SpinnerDateModel dateModel = new SpinnerDateModel();
+        form.add(costLabel);
+        form.add(amountSpinner);
+        form.add(categoryLabel);
+        form.add(categoryComboBox);
+        form.add(typeLabel);
+        form.add(typeComboBox);
+        form.add(descriptionLabel);
+        form.add(descriptionTextField);
+        form.add(dateLabel);
+        form.add(datePicker);
 
-        dateSpinner = new JSpinner(dateModel);
-
-        JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "dd/MM/yyyy");
-
-        dateSpinner.setEditor(dateEditor);
-
-        gbc.gridx = 1;
-
-        dateSpinner.setFont(formFont);
-
-        form.add(dateSpinner, gbc);
         return form;
     }
 }

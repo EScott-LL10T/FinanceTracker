@@ -2,6 +2,10 @@ package com.financetracker;
 
 
 import com.financetracker.errors.IllegalSQLMethodException;
+import com.formdev.flatlaf.FlatClientProperties;
+import net.miginfocom.swing.MigLayout;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignA;
+import org.kordamp.ikonli.swing.FontIcon;
 
 import javax.swing.*;
 import java.awt.*;
@@ -26,14 +30,16 @@ public class CreateProfilePanel extends JPanel{
         setBorder(BorderFactory.createEmptyBorder(40, 50, 40, 50));
 
         JPanel header = getHeader();
-
         add(header, BorderLayout.NORTH);
 
-        add(getForm(), BorderLayout.CENTER);
+        JPanel form = getForm();
+        add(form, BorderLayout.CENTER);
 
         // Button
-        JButton continueButton = new JButton("Continue");
-        continueButton.setPreferredSize(new Dimension(150, 40));
+        JButton continueButton = new JButton("Continue", FontIcon.of(MaterialDesignA.ARROW_RIGHT, 18, new Color(25, 118, 210)));
+        continueButton.setHorizontalTextPosition(SwingConstants.LEADING);
+        continueButton.setIconTextGap(8);
+        continueButton.setPreferredSize(new Dimension(160, 40));
 
         JPanel buttonPanel = new JPanel();
         buttonPanel.add(continueButton);
@@ -49,6 +55,8 @@ public class CreateProfilePanel extends JPanel{
                 debtLabel.setVisible(false);
                 debtSpinner.setVisible(false);
             }
+            form.revalidate();
+            form.repaint();
         });
 
         add(buttonPanel, BorderLayout.SOUTH);
@@ -110,102 +118,47 @@ public class CreateProfilePanel extends JPanel{
     }
 
     private JPanel getForm(){
-        JPanel form = new JPanel(new GridBagLayout());
+        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 25 30 25 30, gap 12 14", "[right][grow, fill]"));
 
-        form.setBorder(
-                BorderFactory.createCompoundBorder( BorderFactory.createLineBorder(Color.LIGHT_GRAY),
-                        BorderFactory.createEmptyBorder(25, 30, 25, 30)));
+        form.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 5, 10, 5);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 0;
-
-        Font formFont = new Font("Ariel", Font.PLAIN, 14);
+        Font formFont = new Font("Arial", Font.PLAIN, 14);
 
         JLabel nameLabel = new JLabel("Name:");
         nameLabel.setFont(formFont);
 
-        form.add(nameLabel, gbc);
-
         nameField = new JTextField();
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-
         nameField.setFont(formFont);
-
-        form.add(nameField, gbc);
-
-        // Role
-        gbc.gridx = 0;
-        gbc.gridy++;
+        nameField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Enter your name");
+        nameField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
 
         JLabel roleLabel = new JLabel("Status:");
         roleLabel.setFont(formFont);
 
-        form.add(roleLabel, gbc);
-
-        roleComboBox = new JComboBox<>(
-                new String[]{"Employed", "Student"}
-        );
-
-        gbc.gridx = 1;
-
+        roleComboBox = new JComboBox<>(new String[]{"Employed", "Student"});
         roleComboBox.setFont(formFont);
-
-        form.add(roleComboBox, gbc);
-
-        // Debt
-        gbc.gridx = 0;
-        gbc.gridy++;
 
         debtLabel = new JLabel("Debt:");
         debtLabel.setFont(formFont);
 
-        form.add(debtLabel, gbc);
-
-        debtSpinner = new JSpinner(
-                new SpinnerNumberModel(
-                        0.0,
-                        0.0,
-                        10000000.0,
-                        1000.0
-                )
-        );
-
-        gbc.gridx = 1;
-
+        debtSpinner = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 10000000.0, 1000.0));
         debtSpinner.setFont(formFont);
 
-        form.add(debtSpinner, gbc);
-
-        // Salary
-        gbc.gridx = 0;
-        gbc.gridy++;
-
         salaryLabel = new JLabel("Annual Salary:");
-
         salaryLabel.setFont(formFont);
 
-        form.add(salaryLabel, gbc);
-
-        salarySpinner = new JSpinner(
-                new SpinnerNumberModel(
-                        0.0,
-                        0.0,
-                        10000000.0,
-                        1000.0
-                )
-        );
-
+        salarySpinner = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 10000000.0, 1000.0));
         salarySpinner.setFont(formFont);
 
-        gbc.gridx = 1;
+        form.add(nameLabel);
+        form.add(nameField);
+        form.add(roleLabel);
+        form.add(roleComboBox);
+        form.add(debtLabel);
+        form.add(debtSpinner);
+        form.add(salaryLabel);
+        form.add(salarySpinner);
 
-        form.add(salarySpinner, gbc);
         return form;
     }
 
