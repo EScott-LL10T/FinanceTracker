@@ -3,7 +3,6 @@ package com.financetracker;
 
 
 import com.financetracker.errors.IllegalSQLMethodException;
-import com.formdev.flatlaf.FlatClientProperties;
 import com.github.lgooddatepicker.components.DatePicker;
 import com.github.lgooddatepicker.components.DatePickerSettings;
 import net.miginfocom.swing.MigLayout;
@@ -23,7 +22,8 @@ public class AddTransactionPanel extends JPanel {
 
     private JSpinner amountSpinner;
     private JComboBox<String> categoryComboBox;
-    private JTextField descriptionTextField;
+    private JTextArea descriptionTextArea;
+    private JScrollPane descriptionScrollPane;
     private DatePicker datePicker;
     private JComboBox<String> typeComboBox;
     private Profile profile;
@@ -40,44 +40,60 @@ public class AddTransactionPanel extends JPanel {
             return;
         }
 
-        setLayout(new BorderLayout(0, 20));
-        setBorder(BorderFactory.createEmptyBorder(25, 40, 25, 40));
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(24, 40, 30, 40));
 
         Font buttonFont = new Font("Arial", Font.PLAIN, 16);
-        Font titleFont = new Font("SansSerif", Font.BOLD, 30);
+        Font titleFont = new Font("SansSerif", Font.BOLD, 28);
 
         assert profile != null;
-        JLabel title = new JLabel("Add Transaction " + profile.getName());
+        JLabel title = new JLabel("Add Transaction - " + profile.getName());
         title.setFont(titleFont);
         title.setHorizontalAlignment(SwingConstants.CENTER);
 
-        add(BorderLayout.NORTH, title);
+        JButton themeToggle = ThemeManager.createToggleButton(() -> {
+            frame.setContentPane(new AddTransactionPanel(frame, new MainPanel(frame)));
+            frame.revalidate();
+            frame.repaint();
+        });
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        topBar.add(themeToggle);
+
+        JPanel header = new JPanel(new BorderLayout(0, 6));
+        header.add(topBar, BorderLayout.NORTH);
+        header.add(title, BorderLayout.CENTER);
+        add(BorderLayout.NORTH, header);
 
         JPanel form = getForm();
-        add(form, BorderLayout.CENTER);
+        JPanel centerWrapper = new JPanel(new MigLayout("fill, insets 0", "[grow, center]", "[grow, center]"));
+        centerWrapper.add(form, "growx, wmin 420, wmax 620");
+        add(centerWrapper, BorderLayout.CENTER);
 
-        JButton cancelButton = new JButton("Cancel", FontIcon.of(MaterialDesignC.CLOSE, 18, new Color(180, 50, 50)));
+        JButton cancelButton = new JButton("Cancel", FontIcon.of(MaterialDesignC.CLOSE, 18, ThemeManager.dangerColor()));
         cancelButton.setFont(buttonFont);
         cancelButton.setIconTextGap(8);
 
-        JButton addTransactionButton = new JButton("Add Transaction", FontIcon.of(MaterialDesignP.PLUS_CIRCLE_OUTLINE, 18, new Color(25, 118, 210)));
+        JButton addTransactionButton = new JButton("Add Transaction", FontIcon.of(MaterialDesignP.PLUS_CIRCLE_OUTLINE, 18, ThemeManager.accentColor()));
         addTransactionButton.setFont(buttonFont);
         addTransactionButton.setIconTextGap(8);
 
-        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 40, 0));
-        buttonPanel.add(cancelButton);
-        buttonPanel.add(addTransactionButton);
+        JPanel buttonRow = new JPanel(new GridLayout(1, 2, 24, 0));
+        buttonRow.add(cancelButton);
+        buttonRow.add(addTransactionButton);
+
+        JPanel buttonWrapper = new JPanel(new MigLayout("fillx, insets 0", "[grow, center]"));
+        buttonWrapper.add(buttonRow, "growx, wmin 420, wmax 620, h 42!");
 
         categoryComboBox.addActionListener(e -> {
             if(categoryComboBox.getSelectedItem()!= null
                     && categoryComboBox.getSelectedItem().equals("Student Loan Payment")){
                 costLabel.setText("Loan Payment Amount £:");
                 descriptionLabel.setVisible(false);
-                descriptionTextField.setVisible(false);
+                descriptionScrollPane.setVisible(false);
             }else{
                 costLabel.setText("Cost £:");
                 descriptionLabel.setVisible(true);
-                descriptionTextField.setVisible(true);
+                descriptionScrollPane.setVisible(true);
             }
 
             if(categoryComboBox.getSelectedItem() != null && categoryComboBox.getSelectedItem().equals("Other")){
@@ -91,7 +107,7 @@ public class AddTransactionPanel extends JPanel {
             form.repaint();
         });
 
-        add(buttonPanel, BorderLayout.SOUTH);
+        add(buttonWrapper, BorderLayout.SOUTH);
 
 
         cancelButton.addActionListener(e -> {
@@ -119,7 +135,7 @@ public class AddTransactionPanel extends JPanel {
         }else if(categoryText.equals("Student Loan Payment")){
             transactionType = "Income";
         }
-        String description = descriptionTextField.getText();
+        String description = descriptionTextArea.getText().trim();
         if((description.isEmpty() || description.length() > 1000)
                 && !categoryText.equals("Student Loan Payment")){
             return;
@@ -150,10 +166,10 @@ public class AddTransactionPanel extends JPanel {
     }
 
     private JPanel getForm(){
-        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 25 30 25 30, gap 12 14", "[right][grow, fill]"));
-        form.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 28 32 28 32, gap 14 16", "[right, pref!][grow, fill]"));
+        form.setBorder(BorderFactory.createLineBorder(ThemeManager.borderColor()));
 
-        Font formFont = new Font("Arial", Font.PLAIN, 14);
+        Font formFont = new Font("Arial", Font.PLAIN, 15);
 
         costLabel = new JLabel("Cost £:");
         costLabel.setFont(formFont);
@@ -185,10 +201,13 @@ public class AddTransactionPanel extends JPanel {
         descriptionLabel = new JLabel("Description:");
         descriptionLabel.setFont(formFont);
 
-        descriptionTextField = new JTextField();
-        descriptionTextField.setFont(formFont);
-        descriptionTextField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "e.g. Weekly groceries");
-        descriptionTextField.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
+        descriptionTextArea = new JTextArea(4, 24);
+        descriptionTextArea.setFont(formFont);
+        descriptionTextArea.setLineWrap(true);
+        descriptionTextArea.setWrapStyleWord(true);
+        descriptionTextArea.setMargin(new Insets(6, 8, 6, 8));
+        descriptionScrollPane = new JScrollPane(descriptionTextArea);
+        descriptionScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
 
         JLabel dateLabel = new JLabel("Date of transaction:");
         dateLabel.setFont(formFont);
@@ -196,23 +215,51 @@ public class AddTransactionPanel extends JPanel {
         DatePickerSettings dateSettings = new DatePickerSettings();
         dateSettings.setFormatForDatesCommonEra("dd/MM/yyyy");
         dateSettings.setFontValidDate(formFont);
+        applyDatePickerTheme(dateSettings);
         datePicker = new DatePicker(dateSettings);
         datePicker.setDateToToday();
         JButton calendarButton = datePicker.getComponentToggleCalendarButton();
         calendarButton.setText("");
-        calendarButton.setIcon(FontIcon.of(MaterialDesignC.CALENDAR, 16, new Color(60, 63, 65)));
+        calendarButton.setIcon(FontIcon.of(MaterialDesignC.CALENDAR, 16, ThemeManager.iconColor()));
 
         form.add(costLabel);
-        form.add(amountSpinner);
+        form.add(amountSpinner, "h 36!");
         form.add(categoryLabel);
-        form.add(categoryComboBox);
+        form.add(categoryComboBox, "h 36!");
         form.add(typeLabel);
-        form.add(typeComboBox);
-        form.add(descriptionLabel);
-        form.add(descriptionTextField);
+        form.add(typeComboBox, "h 36!");
+        form.add(descriptionLabel, "top, gaptop 6");
+        form.add(descriptionScrollPane, "h 96!, growx");
         form.add(dateLabel);
-        form.add(datePicker);
+        form.add(datePicker, "h 36!");
 
         return form;
+    }
+
+    private static void applyDatePickerTheme(DatePickerSettings settings) {
+        if (!ThemeManager.isDark()) {
+            return;
+        }
+        Color fieldBg = UIManager.getColor("TextField.background");
+        Color fieldFg = UIManager.getColor("TextField.foreground");
+        Color panelBg = UIManager.getColor("Panel.background");
+        if (fieldBg != null) {
+            settings.setColor(DatePickerSettings.DateArea.TextFieldBackgroundValidDate, fieldBg);
+            settings.setColor(DatePickerSettings.DateArea.TextFieldBackgroundInvalidDate, fieldBg);
+            settings.setColor(DatePickerSettings.DateArea.TextFieldBackgroundVetoedDate, fieldBg);
+            settings.setColor(DatePickerSettings.DateArea.CalendarBackgroundNormalDates, fieldBg);
+        }
+        if (fieldFg != null) {
+            settings.setColor(DatePickerSettings.DateArea.DatePickerTextValidDate, fieldFg);
+            settings.setColor(DatePickerSettings.DateArea.CalendarTextNormalDates, fieldFg);
+            settings.setColor(DatePickerSettings.DateArea.CalendarTextWeekdays, fieldFg);
+        }
+        if (panelBg != null) {
+            settings.setColor(DatePickerSettings.DateArea.BackgroundOverallCalendarPanel, panelBg);
+            settings.setColor(DatePickerSettings.DateArea.BackgroundMonthAndYearMenuLabels, panelBg);
+            settings.setColor(DatePickerSettings.DateArea.BackgroundTodayLabel, panelBg);
+            settings.setColor(DatePickerSettings.DateArea.BackgroundClearLabel, panelBg);
+            settings.setColor(DatePickerSettings.DateArea.BackgroundCalendarPanelLabelsOnHover, ThemeManager.accentColor());
+        }
     }
 }

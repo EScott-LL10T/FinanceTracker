@@ -32,33 +32,49 @@ public class EditProfilePanel extends JPanel {
             return;
         }
 
-        setLayout(new BorderLayout(0, 20));
-        setBorder(BorderFactory.createEmptyBorder(25, 40, 25, 40));
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(24, 40, 30, 40));
 
         Font buttonFont = new Font("Arial", Font.PLAIN, 16);
-        Font titleFont = new Font("Arial", Font.BOLD, 30);
+        Font titleFont = new Font("Arial", Font.BOLD, 28);
 
         assert profile != null;
-        JLabel title = new JLabel("Edit Profile " + profile.getName());
+        JLabel title = new JLabel("Edit Profile - " + profile.getName());
         title.setFont(titleFont);
         title.setHorizontalAlignment(SwingConstants.CENTER);
 
-        add(BorderLayout.NORTH, title);
+        JButton themeToggle = ThemeManager.createToggleButton(() -> {
+            frame.setContentPane(new EditProfilePanel(frame, new MainPanel(frame)));
+            frame.revalidate();
+            frame.repaint();
+        });
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        topBar.add(themeToggle);
+
+        JPanel header = new JPanel(new BorderLayout(0, 6));
+        header.add(topBar, BorderLayout.NORTH);
+        header.add(title, BorderLayout.CENTER);
+        add(BorderLayout.NORTH, header);
 
         JPanel form = getForm();
-        add(BorderLayout.CENTER, form);
+        JPanel centerWrapper = new JPanel(new MigLayout("fill, insets 0", "[grow, center]", "[grow, center]"));
+        centerWrapper.add(form, "growx, wmin 420, wmax 620");
+        add(BorderLayout.CENTER, centerWrapper);
 
-        JButton cancelButton = new JButton("Cancel", FontIcon.of(MaterialDesignC.CLOSE, 18, new Color(180, 50, 50)));
+        JButton cancelButton = new JButton("Cancel", FontIcon.of(MaterialDesignC.CLOSE, 18, ThemeManager.dangerColor()));
         cancelButton.setFont(buttonFont);
         cancelButton.setIconTextGap(8);
 
-        JButton editProfileButton = new JButton("Save Profile", FontIcon.of(MaterialDesignC.CONTENT_SAVE, 18, new Color(25, 118, 210)));
+        JButton editProfileButton = new JButton("Save Profile", FontIcon.of(MaterialDesignC.CONTENT_SAVE, 18, ThemeManager.accentColor()));
         editProfileButton.setFont(buttonFont);
         editProfileButton.setIconTextGap(8);
 
-        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 40, 0));
-        buttonPanel.add(cancelButton);
-        buttonPanel.add(editProfileButton);
+        JPanel buttonRow = new JPanel(new GridLayout(1, 2, 24, 0));
+        buttonRow.add(cancelButton);
+        buttonRow.add(editProfileButton);
+
+        JPanel buttonWrapper = new JPanel(new MigLayout("fillx, insets 0", "[grow, center]"));
+        buttonWrapper.add(buttonRow, "growx, wmin 420, wmax 620, h 42!");
 
         newRoleComboBox.addActionListener(e ->{
             if (newRoleComboBox.getSelectedItem() == null || !newRoleComboBox.getSelectedItem().equals("Student")){
@@ -75,7 +91,7 @@ public class EditProfilePanel extends JPanel {
             form.repaint();
         });
 
-        add(buttonPanel, BorderLayout.SOUTH);
+        add(buttonWrapper, BorderLayout.SOUTH);
 
         cancelButton.addActionListener(e -> {
             frame.setContentPane(mainPanel);
@@ -172,10 +188,10 @@ public class EditProfilePanel extends JPanel {
     }
 
     private JPanel getForm(){
-        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 25 30 25 30, gap 12 14", "[right][grow, fill]"));
-        form.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 28 32 28 32, gap 14 16", "[right, pref!][grow, fill]"));
+        form.setBorder(BorderFactory.createLineBorder(ThemeManager.borderColor()));
 
-        Font formFont = new Font("Arial", Font.PLAIN, 14);
+        Font formFont = new Font("Arial", Font.PLAIN, 15);
 
         JLabel nameLabel = new JLabel("Name:");
         nameLabel.setFont(formFont);
@@ -220,15 +236,15 @@ public class EditProfilePanel extends JPanel {
         }
 
         form.add(nameLabel);
-        form.add(nameField);
+        form.add(nameField, "h 36!");
         form.add(statusLabel);
-        form.add(newRoleComboBox);
+        form.add(newRoleComboBox, "h 36!");
         form.add(debtLabel);
-        form.add(debtSpinner);
+        form.add(debtSpinner, "h 36!");
         form.add(salaryLabel);
-        form.add(salarySpinner);
+        form.add(salarySpinner, "h 36!");
         form.add(transactionsLabel);
-        form.add(deleteTransactionsCheckBox);
+        form.add(deleteTransactionsCheckBox, "h 32!");
 
         return form;
     }

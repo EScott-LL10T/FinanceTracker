@@ -2,19 +2,16 @@ package com.financetracker;
 
 
 import com.financetracker.errors.IllegalSQLMethodException;
-import com.formdev.flatlaf.FlatLightLaf;
 
 import javax.swing.*;
+import java.awt.*;
 import java.net.URL;
 
 
 public class Main{
     public static void main(String[] args) {
-        // Apply modern FlatLaf look and feel before creating any Swing components
-        FlatLightLaf.setup();
-        UIManager.put("Button.arc", 10);
-        UIManager.put("Component.arc", 8);
-        UIManager.put("TextComponent.arc", 8);
+        // Apply FlatLaf matching the user's OS light/dark setting before creating Swing components
+        ThemeManager.applySystemDefault();
 
         // Initialize SQLite Database
         if(!DatabaseHelper.initializeDatabase()){
@@ -25,7 +22,8 @@ public class Main{
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame();
             frame.setTitle("Finance Tracker");
-            frame.setSize(700, 700);
+            frame.setSize(960, 680);
+            frame.setMinimumSize(new Dimension(720, 540));
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLocationRelativeTo(null);
 

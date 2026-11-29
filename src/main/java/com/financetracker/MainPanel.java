@@ -89,9 +89,21 @@ public class MainPanel extends JPanel {
         periodPanel.add(periodLabel);
         periodPanel.add(periodComboBox);
 
+        JButton themeToggleButton = ThemeManager.createToggleButton(() -> {
+            MainPanel refreshed = new MainPanel(frame);
+            refreshed.selectedPeriod = this.selectedPeriod;
+            setNewFrameContent(frame, refreshed);
+            refreshed.refreshDashboard();
+        });
+        themeToggleButton.setFont(periodFont);
+
+        JPanel headerControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        headerControls.add(periodPanel);
+        headerControls.add(themeToggleButton);
+
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.add(headerLabel, BorderLayout.CENTER);
-        headerPanel.add(periodPanel, BorderLayout.EAST);
+        headerPanel.add(headerControls, BorderLayout.EAST);
         add(headerPanel, BorderLayout.NORTH);
 
         splitPane = getSplitPane();   // assigns the field, no "JPanel" in front
@@ -105,13 +117,13 @@ public class MainPanel extends JPanel {
 
 
         Font buttonFont = new Font("Arial", Font.PLAIN, 16);
-        Color iconColour = new Color(60, 63, 65);
+        Color iconColour = ThemeManager.iconColor();
 
         JButton exitButton = new JButton("Exit", FontIcon.of(MaterialDesignE.EXIT_TO_APP, 18, iconColour));
         exitButton.setFont(buttonFont);
         exitButton.setIconTextGap(8);
 
-        JButton addTransactionButton = new JButton("Add Transaction", FontIcon.of(MaterialDesignP.PLUS_CIRCLE_OUTLINE, 18, new Color(25, 118, 210)));
+        JButton addTransactionButton = new JButton("Add Transaction", FontIcon.of(MaterialDesignP.PLUS_CIRCLE_OUTLINE, 18, ThemeManager.accentColor()));
         addTransactionButton.setFont(buttonFont);
         addTransactionButton.setIconTextGap(8);
 
@@ -246,23 +258,32 @@ public class MainPanel extends JPanel {
     private static JFreeChart getPieChart(DefaultPieDataset<String> dataset, String title) {
         PiePlot<String> plot = new PiePlot<>(dataset);
 
-        plot.setBackgroundPaint(Color.WHITE);
+        Color panelBg = UIManager.getColor("Panel.background");
+        Color labelFg = UIManager.getColor("Label.foreground");
+        if (panelBg == null) panelBg = Color.WHITE;
+        if (labelFg == null) labelFg = Color.DARK_GRAY;
+
+        plot.setBackgroundPaint(panelBg);
         plot.setOutlineVisible(false);
         plot.setLabelGenerator(new StandardPieSectionLabelGenerator("{0}: £{1} ({2})"));
         plot.setLabelFont(new Font("Arial", Font.PLAIN, 12));
+        plot.setLabelPaint(labelFg);
+        plot.setLabelBackgroundPaint(ThemeManager.isDark() ? new Color(55, 58, 62) : new Color(245, 245, 245));
+        plot.setLabelOutlinePaint(ThemeManager.borderColor());
+        plot.setLabelLinkPaint(labelFg);
 
         plot.setSectionOutlinesVisible(true);
 
         int fallbackIndex = 0;
         for (String key : dataset.getKeys()) {
             if (isFunds(key)) {
-                // Thin black divider, only visible between funds slices
+                // Thin divider, only visible between funds slices
                 plot.setSectionPaint(key, FUNDS_COLOUR);
-                plot.setSectionOutlinePaint(key, Color.BLACK);
+                plot.setSectionOutlinePaint(key, ThemeManager.isDark() ? Color.LIGHT_GRAY : Color.BLACK);
                 plot.setSectionOutlineStroke(key, new BasicStroke(1f));
             } else {
                 // Outline matches the fill, so it's invisible between expenses and
-                // slightly thicker than the black line so it covers it on shared edges
+                // slightly thicker than the divider so it covers it on shared edges
                 Color colour = CATEGORY_COLOURS.get(key);
                 if (colour == null) {
                     colour = FALLBACK_COLOURS[fallbackIndex++ % FALLBACK_COLOURS.length];
@@ -273,7 +294,16 @@ public class MainPanel extends JPanel {
             }
         }
 
-        return new JFreeChart(title, JFreeChart.DEFAULT_TITLE_FONT, plot, true);
+        JFreeChart chart = new JFreeChart(title, JFreeChart.DEFAULT_TITLE_FONT, plot, true);
+        chart.setBackgroundPaint(panelBg);
+        if (chart.getTitle() != null) {
+            chart.getTitle().setPaint(labelFg);
+        }
+        if (chart.getLegend() != null) {
+            chart.getLegend().setBackgroundPaint(panelBg);
+            chart.getLegend().setItemPaint(labelFg);
+        }
+        return chart;
     }
 
 
@@ -342,7 +372,7 @@ public class MainPanel extends JPanel {
 
         addSummaryRow(transactionsPanel, "Total Spent", totalSpend, transactionsFont, null, MaterialDesignC.CART_OUTLINE);
         addSummaryRow(transactionsPanel, "Available", availableFunds, transactionsFont,
-                availableFunds.signum() < 0 ? Color.RED : null, MaterialDesignW.WALLET_OUTLINE);
+                availableFunds.signum() < 0 ? ThemeManager.dangerColor() : null, MaterialDesignW.WALLET_OUTLINE);
 
         return transactionsPanel;
     }
@@ -352,7 +382,7 @@ public class MainPanel extends JPanel {
             panel.add(Box.createVerticalStrut(8));
         }
 
-        Color iconColour = valueColour != null ? valueColour : new Color(75, 85, 99);
+        Color iconColour = valueColour != null ? valueColour : ThemeManager.iconColor();
         JLabel label = new JLabel(labelText, FontIcon.of(icon, 16, iconColour), SwingConstants.LEFT);
         label.setFont(font);
         label.setIconTextGap(6);

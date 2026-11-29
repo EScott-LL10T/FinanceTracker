@@ -26,20 +26,22 @@ public class CreateProfilePanel extends JPanel{
     public CreateProfilePanel(JFrame frame){
         this.frame = frame;
 
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(40, 50, 40, 50));
+        setLayout(new BorderLayout(0, 16));
+        setBorder(BorderFactory.createEmptyBorder(24, 40, 30, 40));
 
         JPanel header = getHeader();
         add(header, BorderLayout.NORTH);
 
         JPanel form = getForm();
-        add(form, BorderLayout.CENTER);
+        JPanel centerWrapper = new JPanel(new MigLayout("fill, insets 0", "[grow, center]", "[grow, center]"));
+        centerWrapper.add(form, "growx, wmin 420, wmax 620");
+        add(centerWrapper, BorderLayout.CENTER);
 
         // Button
-        JButton continueButton = new JButton("Continue", FontIcon.of(MaterialDesignA.ARROW_RIGHT, 18, new Color(25, 118, 210)));
+        JButton continueButton = new JButton("Continue", FontIcon.of(MaterialDesignA.ARROW_RIGHT, 18, ThemeManager.accentColor()));
         continueButton.setHorizontalTextPosition(SwingConstants.LEADING);
         continueButton.setIconTextGap(8);
-        continueButton.setPreferredSize(new Dimension(160, 40));
+        continueButton.setPreferredSize(new Dimension(180, 42));
 
         JPanel buttonPanel = new JPanel();
         buttonPanel.add(continueButton);
@@ -68,19 +70,29 @@ public class CreateProfilePanel extends JPanel{
     private JPanel getHeader() {
         Font titleFont = new Font("SansSerif", Font.BOLD, 26);
 
-
         JLabel title = new JLabel("Welcome to Finance Tracker");
         title.setFont(titleFont);
         title.setHorizontalAlignment(SwingConstants.CENTER);
 
-
         JLabel formTitle = new JLabel("Create a New Profile");
-        formTitle.setFont(titleFont);
+        formTitle.setFont(new Font("SansSerif", Font.PLAIN, 18));
         formTitle.setHorizontalAlignment(SwingConstants.CENTER);
 
-        JPanel header = new JPanel(new GridLayout(2, 1));
-        header.add(title);
-        header.add(formTitle);
+        JPanel titles = new JPanel(new GridLayout(2, 1, 0, 4));
+        titles.add(title);
+        titles.add(formTitle);
+
+        JButton themeToggle = ThemeManager.createToggleButton(() -> {
+            frame.setContentPane(new CreateProfilePanel(frame));
+            frame.revalidate();
+            frame.repaint();
+        });
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        topBar.add(themeToggle);
+
+        JPanel header = new JPanel(new BorderLayout(0, 8));
+        header.add(topBar, BorderLayout.NORTH);
+        header.add(titles, BorderLayout.CENTER);
         return header;
     }
 
@@ -118,11 +130,10 @@ public class CreateProfilePanel extends JPanel{
     }
 
     private JPanel getForm(){
-        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 25 30 25 30, gap 12 14", "[right][grow, fill]"));
+        JPanel form = new JPanel(new MigLayout("wrap 2, fillx, hidemode 3, insets 28 32 28 32, gap 14 16", "[right, pref!][grow, fill]"));
+        form.setBorder(BorderFactory.createLineBorder(ThemeManager.borderColor()));
 
-        form.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
-
-        Font formFont = new Font("Arial", Font.PLAIN, 14);
+        Font formFont = new Font("Arial", Font.PLAIN, 15);
 
         JLabel nameLabel = new JLabel("Name:");
         nameLabel.setFont(formFont);
@@ -151,13 +162,13 @@ public class CreateProfilePanel extends JPanel{
         salarySpinner.setFont(formFont);
 
         form.add(nameLabel);
-        form.add(nameField);
+        form.add(nameField, "h 36!");
         form.add(roleLabel);
-        form.add(roleComboBox);
+        form.add(roleComboBox, "h 36!");
         form.add(debtLabel);
-        form.add(debtSpinner);
+        form.add(debtSpinner, "h 36!");
         form.add(salaryLabel);
-        form.add(salarySpinner);
+        form.add(salarySpinner, "h 36!");
 
         return form;
     }
