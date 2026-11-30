@@ -385,15 +385,32 @@ public class MainPanel extends JPanel {
         transactionsPanel.add(Box.createVerticalGlue());
         transactionsPanel.add(Box.createVerticalStrut(12));
 
-        JButton historyButton = new JButton("Transaction History",
+        Font sideButtonFont = new Font("Arial", Font.PLAIN, 13);
+
+        JButton historyButton = new JButton("History",
                 FontIcon.of(MaterialDesignH.HISTORY, 16, ThemeManager.accentColor()));
-        historyButton.setFont(new Font("Arial", Font.PLAIN, 14));
-        historyButton.setIconTextGap(6);
-        historyButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        historyButton.setFont(sideButtonFont);
+        historyButton.setIconTextGap(5);
+        historyButton.setToolTipText("View Transaction History");
         historyButton.addActionListener(e ->
                 setNewFrameContent(frame, new TransactionHistoryPanel(frame, this))
         );
-        transactionsPanel.add(historyButton);
+
+        JButton analyticsButton = new JButton("Analytics",
+                FontIcon.of(MaterialDesignC.CHART_LINE, 16, ThemeManager.accentColor()));
+        analyticsButton.setFont(sideButtonFont);
+        analyticsButton.setIconTextGap(5);
+        analyticsButton.setToolTipText("View Spending Analytics");
+        analyticsButton.addActionListener(e ->
+                setNewFrameContent(frame, new TransactionAnalyticsPanel(frame, this))
+        );
+
+        JPanel sideButtonRow = new JPanel(new GridLayout(1, 2, 8, 0));
+        sideButtonRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sideButtonRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        sideButtonRow.add(historyButton);
+        sideButtonRow.add(analyticsButton);
+        transactionsPanel.add(sideButtonRow);
 
         return transactionsPanel;
     }

@@ -24,11 +24,11 @@
             <version>3.54.1.0</version>
         </dependency>
 
-        <!-- JFreeChart: Used for creating pie charts and bar graphs in Swing -->
+        <!-- JFreeChart: Used for creating pie, bar, and line charts in Swing -->
         <dependency>
             <groupId>org.jfree</groupId>
             <artifactId>jfreechart</artifactId>
-            <version>1.5.4</version>
+            <version>1.5.6</version>
         </dependency>
 
         <!-- FlatLaf: Modern flat Look and Feel for Swing -->
