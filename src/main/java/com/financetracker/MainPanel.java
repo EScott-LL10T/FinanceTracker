@@ -396,7 +396,7 @@ public class MainPanel extends JPanel {
         historyButton.setIconTextGap(5);
         historyButton.setToolTipText("View Transaction History");
         historyButton.addActionListener(e ->
-                setNewFrameContent(frame, new TransactionHistoryPanel(frame, this))
+                setNewFrameContent(frame, new TransactionHistoryPanel(frame))
         );
 
         JButton analyticsButton = new JButton("Analytics",
@@ -405,7 +405,7 @@ public class MainPanel extends JPanel {
         analyticsButton.setIconTextGap(5);
         analyticsButton.setToolTipText("View Spending Analytics");
         analyticsButton.addActionListener(e ->
-                setNewFrameContent(frame, new TransactionAnalyticsPanel(frame, this))
+                setNewFrameContent(frame, new TransactionAnalyticsPanel(frame))
         );
 
         JPanel sideButtonRow = new JPanel(new GridLayout(1, 2, 8, 0));

@@ -368,24 +368,25 @@ public class DatabaseHelper {
         }
     }
 
-    public static void reduceProfileDebt(int profileId, BigDecimal payment) throws IllegalSQLMethodException {
-        long paymentPence = Money.toPence(payment);
-        if (paymentPence <= 0) {
+    /** Adjusts a profile's stored debt by {@code delta} (negative to pay down, positive to restore), clamped at 0. */
+    public static void adjustProfileDebt(int profileId, BigDecimal delta) throws IllegalSQLMethodException {
+        long deltaPence = Money.toPence(delta);
+        if (deltaPence == 0) {
             return;
         }
 
-        String sql = "UPDATE profile SET debtPence = MAX(0, debtPence - ?) WHERE id = ?";
+        String sql = "UPDATE profile SET debtPence = MAX(0, debtPence + ?) WHERE id = ?";
 
         try (Connection conn = connect();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setLong(1, paymentPence);
+            stmt.setLong(1, deltaPence);
             stmt.setInt(2, profileId);
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            log.error("SQL error in reduceProfileDebt for profileId={}", profileId, e);
-            throw new IllegalSQLMethodException("reduceProfileDebt", e);
+            log.error("SQL error in adjustProfileDebt for profileId={}", profileId, e);
+            throw new IllegalSQLMethodException("adjustProfileDebt", e);
         }
     }
 

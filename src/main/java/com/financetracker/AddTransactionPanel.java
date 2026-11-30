@@ -188,7 +188,7 @@ public class AddTransactionPanel extends JPanel {
             DatabaseHelper.addTransaction(amount, categoryText, description, dateString, profile.getId(),
                     transactionType);
             if (isDebtPayment) {
-                DatabaseHelper.reduceProfileDebt(profile.getId(), amount);
+                DatabaseHelper.adjustProfileDebt(profile.getId(), amount.negate());
             }
         } catch (IllegalSQLMethodException e) {
             log.error("Failed to save transaction for profile id={}", profile.getId(), e);

@@ -15,7 +15,6 @@ import java.math.BigDecimal;
 
 public class EditProfilePanel extends JPanel {
     private static final Logger log = LoggerFactory.getLogger(EditProfilePanel.class);
-    private final JFrame frame;
     private Profile profile;
     private JCheckBox deleteTransactionsCheckBox;
     private JTextField nameField;
@@ -27,9 +26,8 @@ public class EditProfilePanel extends JPanel {
     private JLabel salaryLabel;
 
     public EditProfilePanel(JFrame frame, MainPanel mainPanel){
-        this.frame = frame;
         try {
-            this.profile = DatabaseHelper.getProfile();
+            profile = DatabaseHelper.getProfile();
         } catch (IllegalSQLMethodException e) {
             log.error("Failed to load profile for editing", e);
             return;
@@ -167,16 +165,10 @@ public class EditProfilePanel extends JPanel {
         BigDecimal salary = Money.of((double) salarySpinner.getValue());
 
         try {
-            DatabaseHelper.updateProfile(id,name, role, debt, salary);
+            DatabaseHelper.updateProfile(id, name, role, debt, salary);
         } catch (IllegalSQLMethodException e) {
             log.error("Failed to update profile id={}", id, e);
-            return;
         }
-
-
-        frame.setContentPane(new MainPanel(frame));
-        frame.revalidate();
-        frame.repaint();
     }
 
     private String getRole(){

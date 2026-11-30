@@ -62,7 +62,7 @@ public class TransactionAnalyticsPanel extends JPanel {
 
     private JPanel contentContainer;
 
-    public TransactionAnalyticsPanel(JFrame frame, MainPanel mainPanel) {
+    public TransactionAnalyticsPanel(JFrame frame) {
         this(frame, "Month", 0);
     }
 
