@@ -13,11 +13,13 @@ import java.util.ArrayList;
 public class DatabaseHelper {
     private static final Logger log = LoggerFactory.getLogger(DatabaseHelper.class);
 
-    // The database file will be created right in your project root folder
-    private static final String URL = "jdbc:sqlite:finance.db";
+    // Stored in the user's fixed application data directory (e.g. %LOCALAPPDATA%\FinanceTracker\finance.db)
+    private static String getDatabaseUrl() {
+        return AppPaths.getDatabaseUrl();
+    }
 
     public static Connection connect() throws SQLException {
-        return DriverManager.getConnection(URL);
+        return DriverManager.getConnection(getDatabaseUrl());
     }
 
     /* All money columns (transaction amounts, profile debt and salary) are stored as INTEGER pence. */

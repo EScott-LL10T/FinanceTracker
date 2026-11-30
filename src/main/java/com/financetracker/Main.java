@@ -11,7 +11,13 @@ import java.net.URL;
 
 
 public class Main{
+    static {
+        // Configure Logback's log directory before any logger initializes
+        System.setProperty("financetracker.log.dir", AppPaths.getLogsDir().toAbsolutePath().toString());
+    }
+
     private static final Logger log = LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
         // Apply FlatLaf matching the user's OS light/dark setting before creating Swing components
         ThemeManager.applySystemDefault();
@@ -29,6 +35,7 @@ public class Main{
             frame.setMinimumSize(new Dimension(720, 540));
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLocationRelativeTo(null);
+            frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
             URL iconURL = Main.class.getResource("/icon.png");
             if (iconURL != null) {

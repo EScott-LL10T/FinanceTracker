@@ -7,9 +7,9 @@
     </appender>
 
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>logs/financetracker.log</file>
+        <file>${financetracker.log.dir:-logs}/financetracker.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>logs/financetracker.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <fileNamePattern>${financetracker.log.dir:-logs}/financetracker.%d{yyyy-MM-dd}.log</fileNamePattern>
             <maxHistory>7</maxHistory>
             <totalSizeCap>5MB</totalSizeCap>
         </rollingPolicy>
