@@ -65,15 +65,18 @@ public class AddTransactionPanel extends JPanel {
         add(BorderLayout.NORTH, header);
 
         JPanel form = getForm();
-        JPanel centerWrapper = new JPanel(new MigLayout("fill, insets 0", "[grow, center]", "[grow, center]"));
+        JPanel centerWrapper = new JPanel(new MigLayout("fill, insets 0", "[grow, center]",
+                "[grow, center]"));
         centerWrapper.add(form, "growx, wmin 420, wmax 620");
         add(centerWrapper, BorderLayout.CENTER);
 
-        JButton cancelButton = new JButton("Cancel", FontIcon.of(MaterialDesignC.CLOSE, 18, ThemeManager.dangerColor()));
+        JButton cancelButton = new JButton("Cancel", FontIcon.of(MaterialDesignC.CLOSE, 18,
+                ThemeManager.dangerColor()));
         cancelButton.setFont(buttonFont);
         cancelButton.setIconTextGap(8);
 
-        JButton addTransactionButton = new JButton("Add Transaction", FontIcon.of(MaterialDesignP.PLUS_CIRCLE_OUTLINE, 18, ThemeManager.accentColor()));
+        JButton addTransactionButton = new JButton("Add Transaction",
+                FontIcon.of(MaterialDesignP.PLUS_CIRCLE_OUTLINE, 18, ThemeManager.accentColor()));
         addTransactionButton.setFont(buttonFont);
         addTransactionButton.setIconTextGap(8);
 
@@ -85,18 +88,22 @@ public class AddTransactionPanel extends JPanel {
         buttonWrapper.add(buttonRow, "growx, wmin 420, wmax 620, h 42!");
 
         categoryComboBox.addActionListener(e -> {
-            if(categoryComboBox.getSelectedItem()!= null
-                    && categoryComboBox.getSelectedItem().equals("Student Loan Payment")){
-                costLabel.setText("Loan Payment Amount £:");
+            Object selected = categoryComboBox.getSelectedItem();
+            if("Student Loan Payment".equals(selected)){
+                costLabel.setText("sfe Amount £:");
                 descriptionLabel.setVisible(false);
                 descriptionScrollPane.setVisible(false);
+            }else if("Debt Payment".equals(selected)){
+                costLabel.setText("Remaining: " + Money.format(profile.getDebt()) + ":");
+                descriptionLabel.setVisible(true);
+                descriptionScrollPane.setVisible(true);
             }else{
                 costLabel.setText("Cost £:");
                 descriptionLabel.setVisible(true);
                 descriptionScrollPane.setVisible(true);
             }
 
-            if(categoryComboBox.getSelectedItem() != null && categoryComboBox.getSelectedItem().equals("Other")){
+            if("Other".equals(selected)){
                 typeLabel.setVisible(true);
                 typeComboBox.setVisible(true);
             }else{
@@ -128,6 +135,7 @@ public class AddTransactionPanel extends JPanel {
         }
         // "Expense", "Income"
         String transactionType = "Expense";
+        boolean isDebtPayment = categoryText.equals("Debt Payment");
         if (categoryText.equals("Other")) {
             if(typeComboBox.getSelectedItem() != null){
                 transactionType = typeComboBox.getSelectedItem().toString();
@@ -135,7 +143,30 @@ public class AddTransactionPanel extends JPanel {
         }else if(categoryText.equals("Student Loan Payment")){
             transactionType = "Income";
         }
+
+        if (isDebtPayment) {
+            if (amount.signum() <= 0) {
+                JOptionPane.showMessageDialog(frame, "Please enter a debt payment greater than £0.00.",
+                        "Invalid Payment", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (profile.getDebt().signum() <= 0) {
+                JOptionPane.showMessageDialog(frame, "You have no remaining debt to pay off.",
+                        "No Remaining Debt", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            if (amount.compareTo(profile.getDebt()) > 0) {
+                JOptionPane.showMessageDialog(frame,
+                        "Payment exceeds your remaining debt of " + Money.format(profile.getDebt()) + ".",
+                        "Invalid Payment", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+
         String description = descriptionTextArea.getText().trim();
+        if (isDebtPayment && description.isEmpty()) {
+            description = "Debt payment";
+        }
         if((description.isEmpty() || description.length() > 1000)
                 && !categoryText.equals("Student Loan Payment")){
             return;
@@ -153,6 +184,9 @@ public class AddTransactionPanel extends JPanel {
         try {
             DatabaseHelper.addTransaction(amount, categoryText, description, dateString, profile.getId(),
                     transactionType);
+            if (isDebtPayment) {
+                DatabaseHelper.reduceProfileDebt(profile.getId(), amount);
+            }
         } catch (IllegalSQLMethodException e) {
             e.printMessage();
             return;
@@ -180,9 +214,12 @@ public class AddTransactionPanel extends JPanel {
         JLabel categoryLabel = new JLabel("Category:");
         categoryLabel.setFont(formFont);
 
-        if(profile.getRole().equals("Student")){
+        if(profile.isStudent()){
             categoryComboBox = new JComboBox<>(new String[]{"Entertainment", "Rent", "Food", "Transport", "Shopping",
                     "Student Loan Payment", "Other"});
+        }else if(profile.getDebt().signum() > 0){
+            categoryComboBox = new JComboBox<>(new String[]{"Entertainment", "Rent", "Food", "Transport", "Shopping",
+                    "Debt Payment", "Other"});
         }else{
             categoryComboBox = new JComboBox<>(new String[]{"Entertainment", "Rent", "Food", "Transport", "Shopping",
                     "Other"});

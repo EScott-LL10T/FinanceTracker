@@ -381,6 +381,27 @@ public class DatabaseHelper {
         }
     }
 
+    public static void reduceProfileDebt(int profileId, BigDecimal payment) throws IllegalSQLMethodException {
+        long paymentPence = Money.toPence(payment);
+        if (paymentPence <= 0) {
+            return;
+        }
+
+        String sql = "UPDATE profile SET debtPence = MAX(0, debtPence - ?) WHERE id = ?";
+
+        try (Connection conn = connect();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, paymentPence);
+            stmt.setInt(2, profileId);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            System.out.println("SQL error, " + e.getMessage());
+            throw new IllegalSQLMethodException("reduceProfileDebt");
+        }
+    }
+
     /* ****************************************************************************************************************/
     /*                                         TRANSACTIONS TABLE                                                     */
     /* ****************************************************************************************************************/

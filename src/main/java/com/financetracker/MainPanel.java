@@ -21,6 +21,7 @@ import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignA;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignE;
+import org.kordamp.ikonli.materialdesign2.MaterialDesignH;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignP;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignS;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignW;
@@ -31,6 +32,7 @@ import java.time.temporal.ChronoUnit;
 
 public class MainPanel extends JPanel {
 
+    private final JFrame frame;
     private Profile profile;
     private ArrayList<Transaction> transactions;
     private static final Color FUNDS_COLOUR = new Color(128, 0, 128);
@@ -47,7 +49,8 @@ public class MainPanel extends JPanel {
             "Transport", Color.ORANGE,
             "Shopping", Color.YELLOW,
             "Other", Color.GRAY,
-            "Student Loan Payment", new Color(0, 128, 128)
+            "Student Loan Payment", new Color(0, 128, 128),
+            "Debt Payment", new Color(63, 81, 181)
     );
 
     private static final Color[] FALLBACK_COLOURS = {
@@ -55,6 +58,7 @@ public class MainPanel extends JPanel {
     };
 
     public MainPanel(JFrame frame) {
+        this.frame = frame;
         // get data from database.
         try {
             profile = DatabaseHelper.getProfile();
@@ -373,6 +377,23 @@ public class MainPanel extends JPanel {
         addSummaryRow(transactionsPanel, "Total Spent", totalSpend, transactionsFont, null, MaterialDesignC.CART_OUTLINE);
         addSummaryRow(transactionsPanel, "Available", availableFunds, transactionsFont,
                 availableFunds.signum() < 0 ? ThemeManager.dangerColor() : null, MaterialDesignW.WALLET_OUTLINE);
+        if(!profile.isStudent() && profile.getDebt().signum() > 0){
+            addSummaryRow(transactionsPanel, "Remaining Debt", profile.getDebt(), transactionsFont,
+                    null, MaterialDesignC.CREDIT_CARD_OUTLINE);
+        }
+
+        transactionsPanel.add(Box.createVerticalGlue());
+        transactionsPanel.add(Box.createVerticalStrut(12));
+
+        JButton historyButton = new JButton("Transaction History",
+                FontIcon.of(MaterialDesignH.HISTORY, 16, ThemeManager.accentColor()));
+        historyButton.setFont(new Font("Arial", Font.PLAIN, 14));
+        historyButton.setIconTextGap(6);
+        historyButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        historyButton.addActionListener(e ->
+                setNewFrameContent(frame, new TransactionHistoryPanel(frame, this))
+        );
+        transactionsPanel.add(historyButton);
 
         return transactionsPanel;
     }
