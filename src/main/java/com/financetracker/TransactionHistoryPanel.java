@@ -5,6 +5,8 @@ import net.miginfocom.swing.MigLayout;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignA;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
 import org.kordamp.ikonli.swing.FontIcon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -19,6 +21,7 @@ import java.util.List;
  * navigation buttons whenever there are transactions before or after the current page.
  */
 public class TransactionHistoryPanel extends JPanel {
+    private static final Logger log = LoggerFactory.getLogger(TransactionHistoryPanel.class);
 
     static final int PAGE_SIZE = 10;
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -51,7 +54,7 @@ public class TransactionHistoryPanel extends JPanel {
             }
             this.transactions = DatabaseHelper.getTransactions(profile.getId());
         } catch (IllegalSQLMethodException e) {
-            e.printMessage();
+            log.error("Failed to load transaction history", e);
             return;
         }
 

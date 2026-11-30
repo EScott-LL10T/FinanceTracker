@@ -26,11 +26,14 @@ import org.kordamp.ikonli.materialdesign2.MaterialDesignP;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignS;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignW;
 import org.kordamp.ikonli.swing.FontIcon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 
 public class MainPanel extends JPanel {
+    private static final Logger log = LoggerFactory.getLogger(MainPanel.class);
 
     private final JFrame frame;
     private Profile profile;
@@ -68,7 +71,7 @@ public class MainPanel extends JPanel {
             transactions = DatabaseHelper.getTransactions(profile.getId());
             periodTransactions = getTransactionsForPeriod();
         }catch(IllegalSQLMethodException e){
-            e.printMessage();
+            log.error("Failed to load dashboard data", e);
             return;
         }
 

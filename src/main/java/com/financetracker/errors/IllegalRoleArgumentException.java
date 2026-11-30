@@ -1,12 +1,7 @@
 package com.financetracker.errors;
 
 public class IllegalRoleArgumentException extends Exception {
-    // argument
-    public IllegalRoleArgumentException(){
-        super("role argument doesn't match a role id.");
-    }
-
-    public void printMessage(){
-        System.out.println(getMessage());
+    public IllegalRoleArgumentException() {
+        super("Role argument doesn't match a role id.");
     }
 }

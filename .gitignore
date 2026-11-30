@@ -38,7 +38,8 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### Local databases ###
+### Local databases & logs ###
 finance.db
 finance-backup-*.db
 identifier.sqlite
+logs/

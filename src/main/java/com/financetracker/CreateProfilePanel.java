@@ -6,6 +6,8 @@ import com.formdev.flatlaf.FlatClientProperties;
 import net.miginfocom.swing.MigLayout;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignA;
 import org.kordamp.ikonli.swing.FontIcon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class CreateProfilePanel extends JPanel{
+    private static final Logger log = LoggerFactory.getLogger(CreateProfilePanel.class);
     private final JFrame frame;
     private JTextField nameField;
     private JComboBox<String> roleComboBox;
@@ -120,7 +123,7 @@ public class CreateProfilePanel extends JPanel{
                 DatabaseHelper.createNewUser(name, role, debt, salary);
             }
         }catch(IllegalSQLMethodException e){
-            e.printMessage();
+            log.error("Failed to create profile for '{}'", name, e);
             return;
         }
 

@@ -2,6 +2,8 @@ package com.financetracker;
 
 
 import com.financetracker.errors.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.sql.*;
@@ -9,6 +11,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 public class DatabaseHelper {
+    private static final Logger log = LoggerFactory.getLogger(DatabaseHelper.class);
+
     // The database file will be created right in your project root folder
     private static final String URL = "jdbc:sqlite:finance.db";
 
@@ -86,12 +90,12 @@ public class DatabaseHelper {
             stmt.execute(createTransactionTypeSQL);
             insertDefaultRoles();
             insertDefaultTransactionTypes();
-            System.out.println("Database initialized and table verified.");
+            log.info("Database initialized and tables verified.");
         } catch (SQLException e) {
-            System.out.println("Database initialization failed: " + e.getMessage());
+            log.error("Database initialization failed", e);
             return false;
-        } catch (IllegalSQLMethodException e){
-            e.printMessage();
+        } catch (IllegalSQLMethodException e) {
+            log.error("Failed to seed default database lookup values", e);
             return false;
         }
         return true;
@@ -100,9 +104,6 @@ public class DatabaseHelper {
     /* ************************************************************************************************************** */
     /*                                               Roles TABLE                                                      */
     /* ************************************************************************************************************** */
-
-
-
 
     public static void insertDefaultRoles() throws IllegalSQLMethodException {
 
@@ -118,11 +119,10 @@ public class DatabaseHelper {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("insertDefaultRoles");
+            log.error("SQL error in insertDefaultRoles", e);
+            throw new IllegalSQLMethodException("insertDefaultRoles", e);
         }
     }
-
 
     public static int getRoleId(String role) throws IllegalRoleArgumentException, IllegalSQLMethodException {
         String sql = "SELECT id FROM roles WHERE name = ?";
@@ -135,25 +135,23 @@ public class DatabaseHelper {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt("id");
-                } // need to add else statement to add role to roles database if not found
+                }
             }
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("getRoleId");
+            log.error("SQL error in getRoleId for role={}", role, e);
+            throw new IllegalSQLMethodException("getRoleId", e);
         }
 
         throw new IllegalRoleArgumentException();
     }
 
-
     /* ************************************************************************************************************** */
     /*                                               Category TABLE                                                   */
     /* ************************************************************************************************************** */
 
-
     public static int getCategoryId(String category) throws IllegalCategoryArgumentException,
-            IllegalAddCategoryException, IllegalSQLMethodException{
+            IllegalAddCategoryException, IllegalSQLMethodException {
 
         String sql = "SELECT id FROM categories WHERE name = ?";
 
@@ -163,7 +161,6 @@ public class DatabaseHelper {
             stmt.setString(1, category);
 
             try (ResultSet rs = stmt.executeQuery()) {
-
                 if (rs.next()) {
                     return rs.getInt("id");
                 }
@@ -172,11 +169,11 @@ public class DatabaseHelper {
             return addCategory(category);
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("getCategoryId");
+            log.error("SQL error in getCategoryId for category={}", category, e);
+            throw new IllegalSQLMethodException("getCategoryId", e);
 
-        } catch(IllegalSQLMethodException e){
-            e.printMessage();
+        } catch (IllegalSQLMethodException e) {
+            log.error("Failed to create missing category={}", category, e);
         }
 
         throw new IllegalCategoryArgumentException();
@@ -201,8 +198,8 @@ public class DatabaseHelper {
             }
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("addCategory");
+            log.error("SQL error in addCategory for category={}", category, e);
+            throw new IllegalSQLMethodException("addCategory", e);
         }
 
         throw new IllegalAddCategoryException();
@@ -218,7 +215,6 @@ public class DatabaseHelper {
 
         try (Connection conn = connect();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            // "Expense", "Income"
 
             stmt.setString(1, "Income");
             stmt.executeUpdate();
@@ -227,13 +223,13 @@ public class DatabaseHelper {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("insertDefaultTransactionTypes");
+            log.error("SQL error in insertDefaultTransactionTypes", e);
+            throw new IllegalSQLMethodException("insertDefaultTransactionTypes", e);
         }
     }
 
     public static int getTransactionTypeId(String type) throws IllegalTransactionTypeArgumentException,
-            IllegalSQLMethodException{
+            IllegalSQLMethodException {
 
         String sql = "SELECT id FROM transactionType WHERE name = ?";
 
@@ -245,35 +241,31 @@ public class DatabaseHelper {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt("id");
-                } // need to add else statement to add role to roles database if not found
+                }
             }
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("getTransactionTypeId");
+            log.error("SQL error in getTransactionTypeId for type={}", type, e);
+            throw new IllegalSQLMethodException("getTransactionTypeId", e);
         }
         throw new IllegalTransactionTypeArgumentException();
     }
-
 
     /* ************************************************************************************************************** */
     /*                                               PROFILE TABLE                                                    */
     /* ************************************************************************************************************** */
 
-
-
-    public static void createNewUser(String name, String role, BigDecimal debt, BigDecimal salary) throws IllegalSQLMethodException{
+    public static void createNewUser(String name, String role, BigDecimal debt, BigDecimal salary) throws IllegalSQLMethodException {
         int roleId;
         try {
             roleId = getRoleId(role);
-        }catch(IllegalRoleArgumentException e){
-            e.printMessage();
+        } catch (IllegalRoleArgumentException e) {
+            log.warn("Invalid role '{}' when creating user '{}'", role, name, e);
             return;
-        }catch(IllegalSQLMethodException e){
-            e.printMessage();
+        } catch (IllegalSQLMethodException e) {
+            log.error("Failed to look up role '{}' when creating user '{}'", role, name, e);
             return;
         }
-
 
         String sql = """
         INSERT INTO profile (name, roleId, debtPence, salaryPence, createdAt)
@@ -291,34 +283,32 @@ public class DatabaseHelper {
 
             stmt.executeUpdate();
 
-        }catch(SQLException e){
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("createNewUser");
+        } catch (SQLException e) {
+            log.error("SQL error in createNewUser for name={}", name, e);
+            throw new IllegalSQLMethodException("createNewUser", e);
         }
     }
 
-    public static boolean newUser() throws IllegalSQLMethodException{
+    public static boolean newUser() throws IllegalSQLMethodException {
         String sql = "SELECT COUNT(1) FROM profile ";
 
-        try(Connection conn = connect();
-            PreparedStatement stmt = conn.prepareStatement(sql);
-            ResultSet rs = stmt.executeQuery()){
+        try (Connection conn = connect();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
 
             if (rs.next()) {
                 int rowCount = rs.getInt(1);
-                // If rowCount is 0, they have never entered a transaction before
                 return rowCount == 0;
             }
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("newUser");
+            log.error("SQL error in newUser", e);
+            throw new IllegalSQLMethodException("newUser", e);
         }
-        // default to false so the correct message is displayed when the user loads.
         return false;
     }
 
-    public static Profile getProfile() throws IllegalSQLMethodException{
+    public static Profile getProfile() throws IllegalSQLMethodException {
         String sql = """
             SELECT profile.*, roles.name AS role
             FROM profile
@@ -339,28 +329,25 @@ public class DatabaseHelper {
             }
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("getProfile");
+            log.error("SQL error in getProfile", e);
+            throw new IllegalSQLMethodException("getProfile", e);
         }
         return null;
     }
 
-
-    public static void updateProfile(int id,String name, String role, BigDecimal debt, BigDecimal salary) throws
+    public static void updateProfile(int id, String name, String role, BigDecimal debt, BigDecimal salary) throws
             IllegalSQLMethodException {
 
         int roleId;
         try {
             roleId = getRoleId(role);
-        }catch(IllegalRoleArgumentException e){
-            e.printMessage();
+        } catch (IllegalRoleArgumentException e) {
+            log.warn("Invalid role '{}' when updating profile id={}", role, id, e);
             return;
-        }catch(IllegalSQLMethodException e){
-            e.printMessage();
+        } catch (IllegalSQLMethodException e) {
+            log.error("Failed to look up role '{}' when updating profile id={}", role, id, e);
             return;
         }
-
-
 
         String sql = "UPDATE profile SET name = ?, roleId = ?, debtPence = ?, salaryPence = ? WHERE id = ? ";
 
@@ -376,8 +363,8 @@ public class DatabaseHelper {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("updateProfile");
+            log.error("SQL error in updateProfile for id={}", id, e);
+            throw new IllegalSQLMethodException("updateProfile", e);
         }
     }
 
@@ -397,8 +384,8 @@ public class DatabaseHelper {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("reduceProfileDebt");
+            log.error("SQL error in reduceProfileDebt for profileId={}", profileId, e);
+            throw new IllegalSQLMethodException("reduceProfileDebt", e);
         }
     }
 
@@ -406,34 +393,31 @@ public class DatabaseHelper {
     /*                                         TRANSACTIONS TABLE                                                     */
     /* ****************************************************************************************************************/
 
-
-
-
     public static void addTransaction(BigDecimal amount, String category, String description, String createdAt,
-                                      int profileId, String transactionType) throws IllegalSQLMethodException{
+                                      int profileId, String transactionType) throws IllegalSQLMethodException {
 
         int categoryId;
         try {
             categoryId = getCategoryId(category);
         } catch (IllegalCategoryArgumentException e) {
-            e.printMessage();
+            log.warn("Invalid category '{}' when adding transaction for profileId={}", category, profileId, e);
             return;
-        } catch (IllegalAddCategoryException e){
-            e.printMessage();
+        } catch (IllegalAddCategoryException e) {
+            log.error("Failed to add category '{}' for profileId={}", category, profileId, e);
             return;
-        }catch (IllegalSQLMethodException e){
-            e.printMessage();
+        } catch (IllegalSQLMethodException e) {
+            log.error("SQL error resolving category '{}' for profileId={}", category, profileId, e);
             return;
         }
 
         int transactionId;
-        try{
+        try {
             transactionId = getTransactionTypeId(transactionType);
-        }catch(IllegalTransactionTypeArgumentException e){
-            e.printMessage();
+        } catch (IllegalTransactionTypeArgumentException e) {
+            log.warn("Invalid transactionType '{}' for profileId={}", transactionType, profileId, e);
             return;
-        }catch(IllegalSQLMethodException e){
-            e.printMessage();
+        } catch (IllegalSQLMethodException e) {
+            log.error("SQL error resolving transactionType '{}' for profileId={}", transactionType, profileId, e);
             return;
         }
 
@@ -454,14 +438,13 @@ public class DatabaseHelper {
 
             stmt.executeUpdate();
 
-        }catch(SQLException e){
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("addTransaction");
+        } catch (SQLException e) {
+            log.error("SQL error in addTransaction for profileId={}", profileId, e);
+            throw new IllegalSQLMethodException("addTransaction", e);
         }
     }
 
-
-    public static ArrayList<Transaction> getTransactions(int profileId) throws IllegalSQLMethodException{
+    public static ArrayList<Transaction> getTransactions(int profileId) throws IllegalSQLMethodException {
         ArrayList<Transaction> transactions = new ArrayList<>();
         String sql = """
         SELECT t.id,
@@ -483,7 +466,7 @@ public class DatabaseHelper {
 
             ResultSet rs = stmt.executeQuery();
 
-            while(rs.next()) {
+            while (rs.next()) {
                 int id = rs.getInt("id");
                 BigDecimal amount = getPence(rs, "amountPence");
                 String category = rs.getString("category");
@@ -491,46 +474,45 @@ public class DatabaseHelper {
                 String createdAt = rs.getString("createdAt");
                 String type = rs.getString("type");
                 TransactionType transactionType = TransactionType.EXPENSE;
-                if(type.equals("Income")){
+                if (type.equals("Income")) {
                     transactionType = TransactionType.INCOME;
                 }
                 transactions.add(new Transaction(id, amount, category, description, createdAt, transactionType));
             }
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("getTransactions");
+            log.error("SQL error in getTransactions for profileId={}", profileId, e);
+            throw new IllegalSQLMethodException("getTransactions", e);
         }
         return transactions;
 
     }
 
-    public static void deleteTransaction(int id) throws IllegalSQLMethodException{
+    public static void deleteTransaction(int id) throws IllegalSQLMethodException {
         String sql = "DELETE FROM transactions WHERE id = ?";
 
         try (Connection conn = connect();
-             PreparedStatement stmt = conn.prepareStatement(sql)){
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
             stmt.executeUpdate();
-        }catch(SQLException e){
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("deleteTransaction");
+        } catch (SQLException e) {
+            log.error("SQL error in deleteTransaction for id={}", id, e);
+            throw new IllegalSQLMethodException("deleteTransaction", e);
         }
     }
 
-    public static void deleteTransactions(int profileId) throws IllegalSQLMethodException{
+    public static void deleteTransactions(int profileId) throws IllegalSQLMethodException {
         String sql = "DELETE FROM transactions WHERE profileId = ?";
 
         try (Connection conn = connect();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, profileId);
-
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.out.println("SQL error, " + e.getMessage());
-            throw new IllegalSQLMethodException("deleteTransaction");
+            log.error("SQL error in deleteTransactions for profileId={}", profileId, e);
+            throw new IllegalSQLMethodException("deleteTransactions", e);
         }
     }
 

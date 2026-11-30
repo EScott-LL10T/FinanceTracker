@@ -6,12 +6,15 @@ import com.formdev.flatlaf.FlatClientProperties;
 import net.miginfocom.swing.MigLayout;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
 import org.kordamp.ikonli.swing.FontIcon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
 import java.math.BigDecimal;
 
 public class EditProfilePanel extends JPanel {
+    private static final Logger log = LoggerFactory.getLogger(EditProfilePanel.class);
     private final JFrame frame;
     private Profile profile;
     private JCheckBox deleteTransactionsCheckBox;
@@ -28,7 +31,7 @@ public class EditProfilePanel extends JPanel {
         try {
             this.profile = DatabaseHelper.getProfile();
         } catch (IllegalSQLMethodException e) {
-            e.printMessage();
+            log.error("Failed to load profile for editing", e);
             return;
         }
 
@@ -132,7 +135,7 @@ public class EditProfilePanel extends JPanel {
                     try {
                         DatabaseHelper.deleteTransactions(profile.getId());
                     }catch(IllegalSQLMethodException ex){
-                        ex.printMessage();
+                        log.error("Failed to delete transactions for profile id={}", profile.getId(), ex);
                         return;
                     }
                 }
@@ -166,7 +169,7 @@ public class EditProfilePanel extends JPanel {
         try {
             DatabaseHelper.updateProfile(id,name, role, debt, salary);
         } catch (IllegalSQLMethodException e) {
-            e.printMessage();
+            log.error("Failed to update profile id={}", id, e);
             return;
         }
 

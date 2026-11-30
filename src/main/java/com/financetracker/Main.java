@@ -2,6 +2,8 @@ package com.financetracker;
 
 
 import com.financetracker.errors.IllegalSQLMethodException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
@@ -9,6 +11,7 @@ import java.net.URL;
 
 
 public class Main{
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
     public static void main(String[] args) {
         // Apply FlatLaf matching the user's OS light/dark setting before creating Swing components
         ThemeManager.applySystemDefault();
@@ -43,7 +46,7 @@ public class Main{
                 }
                 frame.setVisible(true);
             } catch (IllegalSQLMethodException e) {
-                e.printMessage();
+                log.error("Failed to determine initial screen on startup", e);
             }
         });
     }

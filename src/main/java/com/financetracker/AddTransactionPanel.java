@@ -9,6 +9,8 @@ import net.miginfocom.swing.MigLayout;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignP;
 import org.kordamp.ikonli.swing.FontIcon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,6 +20,7 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 
 public class AddTransactionPanel extends JPanel {
+    private static final Logger log = LoggerFactory.getLogger(AddTransactionPanel.class);
     private final JFrame frame;
 
     private JSpinner amountSpinner;
@@ -36,7 +39,7 @@ public class AddTransactionPanel extends JPanel {
         try {
             this.profile = DatabaseHelper.getProfile();
         } catch (IllegalSQLMethodException e) {
-            e.printMessage();
+            log.error("Failed to load profile for adding transaction", e);
             return;
         }
 
@@ -188,7 +191,7 @@ public class AddTransactionPanel extends JPanel {
                 DatabaseHelper.reduceProfileDebt(profile.getId(), amount);
             }
         } catch (IllegalSQLMethodException e) {
-            e.printMessage();
+            log.error("Failed to save transaction for profile id={}", profile.getId(), e);
             return;
         }
 

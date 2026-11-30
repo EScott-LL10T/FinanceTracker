@@ -6,6 +6,8 @@ import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.extras.FlatAnimatedLafChange;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignW;
 import org.kordamp.ikonli.swing.FontIcon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,6 +20,7 @@ import java.util.Locale;
  * and providing theme-aware colors and a reusable toggle button.
  */
 public final class ThemeManager {
+    private static final Logger log = LoggerFactory.getLogger(ThemeManager.class);
 
     private ThemeManager() {
     }
@@ -126,8 +129,8 @@ public final class ThemeManager {
                 String out = runCommand("settings", "get", "org.gnome.desktop.interface", "color-scheme");
                 return out.toLowerCase(Locale.ROOT).contains("dark");
             }
-        } catch (Exception ignored) {
-            // Fall back to light mode if OS theme cannot be queried
+        } catch (Exception e) {
+            log.debug("Could not detect OS dark mode preference; falling back to light mode", e);
         }
         return false;
     }

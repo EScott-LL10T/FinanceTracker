@@ -17,6 +17,8 @@ import org.jfree.data.category.DefaultCategoryDataset;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignA;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
 import org.kordamp.ikonli.swing.FontIcon;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
@@ -35,6 +37,7 @@ import java.util.List;
  * and Income vs. Expenses) along with key spending metrics.
  */
 public class TransactionAnalyticsPanel extends JPanel {
+    private static final Logger log = LoggerFactory.getLogger(TransactionAnalyticsPanel.class);
 
     private static final String[] PERIODS = {"Month", "Year", "All time"};
     private static final DateTimeFormatter DAY_FORMAT = DateTimeFormatter.ofPattern("dd MMM");
@@ -75,7 +78,7 @@ public class TransactionAnalyticsPanel extends JPanel {
             }
             this.allTransactions = DatabaseHelper.getTransactions(profile.getId());
         } catch (IllegalSQLMethodException e) {
-            e.printMessage();
+            log.error("Failed to load transactions for analytics", e);
             return;
         }
 
