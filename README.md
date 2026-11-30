@@ -39,7 +39,7 @@ FinanceTracker helps you track income, expenses, and debt in GBP (`£`) with exa
 ## Download & Run
 
 ### Windows (No Java Required)
-1. Download `FinanceTracker-1.0.0-Windows.zip` from the [GitHub Releases](../../releases) page.
+1. Download `FinanceTracker-1.0.1-Windows.zip` from the [GitHub Releases](../../releases) page.
 2. Extract the entire ZIP archive (keep `FinanceTracker.exe` alongside its `app/` and `runtime/` folders).
 3. Double-click **`FinanceTracker.exe`**.
 
